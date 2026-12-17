@@ -16,6 +16,8 @@ grab exec portainer-exec run   <container> <script.sh>   # sync, ≤ 10 min
 grab exec portainer-exec start <container> <script.sh> <name>   # detached
 grab exec portainer-exec poll  <container> <name>        # output so far + RUNNING / DONE rc=N
 grab exec portainer-exec wait  <container> <name> [max_min=30]  # poll every 30 s until DONE
+grab exec portainer-exec put   <container> <file.tar> <dest_dir> # extract a tar into the container (docker cp)
+grab exec portainer-exec stop|restart|start-container <container>
 ```
 
 `start` writes the script to `/tmp/pe_<name>.sh` in the container and runs it with `nohup`;

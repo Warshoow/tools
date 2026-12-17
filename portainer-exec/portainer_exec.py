@@ -74,6 +74,17 @@ def main(a):
             if 'RUNNING' not in out.splitlines()[-1:] or time.time() > deadline:
                 print(out if 'RUNNING' not in out.splitlines()[-1:] else out + '\n(wait timed out, job still running)'); return
             time.sleep(30)
+    elif cmd == 'put':
+        # Tar file extracted into <dest_dir> of the container (docker cp); works on a stopped container too.
+        with open(a[2], 'rb') as f:
+            r = urllib.request.Request(BASE + f'/containers/{a[1]}/archive?path={a[3]}', data=f, method='PUT',
+                headers={'X-API-Key': TOKEN, 'Content-Type': 'application/x-tar',
+                         'Content-Length': str(os.path.getsize(a[2]))})
+            urllib.request.urlopen(r, context=CTX, timeout=1800).read()
+        print(f'PUT {a[2]} -> {a[1]}:{a[3]}')
+    elif cmd in ('stop', 'restart', 'start-container'):
+        req(f"/containers/{a[1]}/{'start' if cmd == 'start-container' else cmd}", method='POST', timeout=120)
+        print(f'{cmd} {a[1]}')
     else:
         sys.exit(f'portainer-exec: unknown command {cmd}')
 
